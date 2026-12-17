@@ -6,4 +6,4 @@
 - `schemas/suite-workload.schema.json`：多端点受控工作负载请求。
 - `fixtures/workloads/`：跨实现共用的 workload 标准契约样例。
 
-所有公开契约均保持 v1。alpha 阶段允许同步重写 v1，但不得引入 v2。runtime 描述中的 `platformVersion` 由 Agent 注入，供套件校验扩展资产声明的 `minVeydeckVersion`。
+SDK 0.1.0 使用 Runtime v1 公开契约。Runtime 描述中的 `platformVersion` 由 Agent 注入，供套件校验扩展资产声明的 `minVeydeckVersion`。

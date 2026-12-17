@@ -1,8 +1,14 @@
-# 更新日志
+# Changelog
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-17
+
+- 发布首个正式版本。
 
 ## [0.1.0-alpha.1] - 2026-10-13
 
-### 新增
+### Added
 
 - 首次发布 Veydeck Suite Runtime SDK。
 - 提供 Rust 与 Python 套件后端 Runtime SDK。

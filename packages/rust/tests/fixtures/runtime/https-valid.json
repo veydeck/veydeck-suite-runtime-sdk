@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "platformVersion": "0.1.0-alpha.1",
+  "platformVersion": "0.1.0",
   "suiteId": "veydeck.packet",
   "instanceId": "instance-2",
   "endpoint": {

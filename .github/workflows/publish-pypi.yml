@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version without a tag prefix, for example 0.1.0-alpha.1
+        description: Package version without a tag prefix, for example 0.1.0
         required: true
-        default: 0.1.0-alpha.1
+        default: 0.1.0
         type: string
 
 permissions:

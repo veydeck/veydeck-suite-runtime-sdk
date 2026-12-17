@@ -23,7 +23,7 @@ def test_workload_fixture_matches_python_wire_types() -> None:
     request = StartWorkloadRequest(
         workload_kind="simulation-rule",
         workload_name="dns-decoy",
-        image="guowenju/veydeck-protocol-simulation-engine:0.1.0-alpha.1",
+        image="guowenju/veydeck-protocol-simulation-engine:0.1.0",
         ports=(
             WorkloadPort("dns-tcp", 1053, 53, WorkloadTransport.TCP),
             WorkloadPort("dns-udp", 1053, 53, WorkloadTransport.UDP),
