@@ -30,12 +30,6 @@ pub enum RuntimeEndpoint {
         socket_path: PathBuf,
         base_url: String,
     },
-    Https {
-        base_url: String,
-        ca_path: PathBuf,
-        client_cert_path: PathBuf,
-        client_key_path: PathBuf,
-    },
 }
 
 /// 套件实例令牌位置。
@@ -75,6 +69,15 @@ impl RuntimeDescriptor {
     }
 
     fn validate(&self) -> Result<()> {
+        let RuntimeEndpoint::Unix {
+            socket_path,
+            base_url,
+        } = &self.endpoint;
+        if !socket_path.is_absolute() || base_url != "http://local" {
+            return Err(Error::InvalidDescriptor(
+                "invalid local runtime endpoint".into(),
+            ));
+        }
         if self.schema_version != 1
             || semver::Version::parse(&self.platform_version).is_err()
             || self.suite_id.is_empty()

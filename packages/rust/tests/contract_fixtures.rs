@@ -29,10 +29,8 @@ fn shared_fixtures_match_rust_types() {
             .require_identity("veydeck.packet", "instance-1")
             .is_err()
     );
-    let https = include_str!("fixtures/runtime/https-valid.json");
-    assert_shared_fixture_matches("runtime/https-valid.json", https);
-    let https: RuntimeDescriptor = serde_json::from_str(https).unwrap();
-    assert_eq!(https.suite_id, "veydeck.packet");
+    let unsupported = runtime.replace("\"unix\"", "\"https\"");
+    assert!(serde_json::from_str::<RuntimeDescriptor>(&unsupported).is_err());
 
     let event = include_str!("fixtures/operation-events/success.json");
     assert_shared_fixture_matches("operation-events/success.json", event);

@@ -88,7 +88,9 @@ async def test_workload_client_uses_authenticated_v1_routes_and_decodes_response
         platform_version="0.1.0-alpha.1",
         suite_id="veydeck.protocol-simulation",
         instance_id="instance-1",
-        endpoint=RuntimeEndpoint(kind="unix", base_url="http://local"),
+        endpoint=RuntimeEndpoint(
+            kind="unix", base_url="http://local", socket_path=Path("/run/runtime.sock")
+        ),
         token_path=Path(__file__),
         capabilities=("workloads.manage", "captures.manage"),
     )

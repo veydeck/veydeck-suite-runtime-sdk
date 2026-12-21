@@ -68,3 +68,13 @@ def test_shared_event_fixture() -> None:
         parameters=value["parameters"],
     )
     assert event.to_dict()["eventCode"] == "scan_submitted"
+
+
+def test_reject_network_endpoint(tmp_path: Path) -> None:
+    """旧的网络端点不能触发任何出站请求。"""
+    value = json.loads((FIXTURES / "runtime/uds-valid.json").read_text())
+    value["endpoint"]["kind"] = "https"
+    path = tmp_path / "runtime.json"
+    path.write_text(json.dumps(value))
+    with pytest.raises(InvalidDescriptor):
+        RuntimeDescriptor.load(path)

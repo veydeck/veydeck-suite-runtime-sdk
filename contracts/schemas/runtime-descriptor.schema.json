@@ -10,7 +10,15 @@
     },
     "suiteId": { "type": "string", "minLength": 1 },
     "instanceId": { "type": "string", "minLength": 1 },
-    "endpoint": { "type": "object" },
+    "endpoint": {
+      "type": "object",
+      "required": ["kind", "socketPath", "baseUrl"],
+      "properties": {
+        "kind": { "const": "unix" },
+        "socketPath": { "type": "string", "pattern": "^/" },
+        "baseUrl": { "const": "http://local" }
+      }
+    },
     "credential": {
       "type": "object",
       "required": ["tokenPath"],

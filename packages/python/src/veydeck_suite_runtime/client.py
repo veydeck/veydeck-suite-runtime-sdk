@@ -2,7 +2,6 @@
 
 import asyncio
 import os
-import ssl
 from pathlib import Path
 from typing import Any
 
@@ -56,16 +55,7 @@ class RuntimeClient:
         if not token:
             raise InvalidDescriptor("runtime token is empty")
         endpoint = descriptor.endpoint
-        if endpoint.kind == "unix":
-            if endpoint.socket_path is None:
-                raise InvalidDescriptor("Unix socket path is missing")
-            transport = httpx.AsyncHTTPTransport(uds=str(endpoint.socket_path))
-        else:
-            if not all((endpoint.ca_path, endpoint.client_cert_path, endpoint.client_key_path)):
-                raise InvalidDescriptor("mTLS credential paths are missing")
-            context = ssl.create_default_context(cafile=str(endpoint.ca_path))
-            context.load_cert_chain(str(endpoint.client_cert_path), str(endpoint.client_key_path))
-            transport = httpx.AsyncHTTPTransport(verify=context)
+        transport = httpx.AsyncHTTPTransport(uds=str(endpoint.socket_path))
         http = httpx.AsyncClient(transport=transport, base_url=endpoint.base_url)
         return cls(descriptor, http, token)
 

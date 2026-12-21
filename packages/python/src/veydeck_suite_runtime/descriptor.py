@@ -20,12 +20,9 @@ SEMVER_PATTERN = re.compile(
 
 @dataclass(frozen=True)
 class RuntimeEndpoint:
-    kind: Literal["unix", "https"]
+    kind: Literal["unix"]
     base_url: str
-    socket_path: Path | None = None
-    ca_path: Path | None = None
-    client_cert_path: Path | None = None
-    client_key_path: Path | None = None
+    socket_path: Path
 
 
 @dataclass(frozen=True)
@@ -50,14 +47,6 @@ class RuntimeDescriptor:
                     base_url=endpoint_value["baseUrl"],
                     socket_path=Path(endpoint_value["socketPath"]),
                 )
-            elif kind == "https":
-                endpoint = RuntimeEndpoint(
-                    kind="https",
-                    base_url=endpoint_value["baseUrl"],
-                    ca_path=Path(endpoint_value["caPath"]),
-                    client_cert_path=Path(endpoint_value["clientCertPath"]),
-                    client_key_path=Path(endpoint_value["clientKeyPath"]),
-                )
             else:
                 raise InvalidDescriptor(f"unsupported endpoint kind: {kind}")
             descriptor = cls(
@@ -77,6 +66,8 @@ class RuntimeDescriptor:
     def validate(self) -> None:
         if (
             self.schema_version != 1
+            or self.endpoint.base_url != "http://local"
+            or not self.endpoint.socket_path.is_absolute()
             or SEMVER_PATTERN.fullmatch(self.platform_version) is None
             or not self.suite_id
             or not self.instance_id

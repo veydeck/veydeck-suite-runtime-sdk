@@ -54,7 +54,9 @@ async def test_retry_reuses_event_id() -> None:
         platform_version="0.1.0-alpha.1",
         suite_id="veydeck.host-scanner",
         instance_id="instance-1",
-        endpoint=RuntimeEndpoint(kind="unix", base_url="http://local"),
+        endpoint=RuntimeEndpoint(
+            kind="unix", base_url="http://local", socket_path=Path("/run/runtime.sock")
+        ),
         token_path=Path(__file__),
         capabilities=("operation-logs.write",),
     )
@@ -67,7 +69,7 @@ async def test_retry_reuses_event_id() -> None:
 
 
 @pytest.mark.asyncio
-async def test_https_mock_uses_bearer_authentication() -> None:
+async def test_runtime_mock_uses_bearer_authentication() -> None:
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -79,7 +81,9 @@ async def test_https_mock_uses_bearer_authentication() -> None:
         platform_version="0.1.0-alpha.1",
         suite_id="veydeck.packet",
         instance_id="instance-2",
-        endpoint=RuntimeEndpoint(kind="https", base_url="https://agent.example"),
+        endpoint=RuntimeEndpoint(
+            kind="unix", base_url="http://local", socket_path=Path("/run/runtime.sock")
+        ),
         token_path=Path(__file__),
         capabilities=("operation-logs.write",),
     )
@@ -91,7 +95,7 @@ async def test_https_mock_uses_bearer_authentication() -> None:
     await client.submit_operation_event(event())
 
     assert len(requests) == 1
-    assert requests[0].url.scheme == "https"
+    assert requests[0].url.scheme == "http"
     assert requests[0].headers["authorization"] == "Bearer trusted-token"
     await client.aclose()
 
@@ -110,7 +114,9 @@ async def test_client_error_is_not_retried() -> None:
         platform_version="0.1.0-alpha.1",
         suite_id="veydeck.host-scanner",
         instance_id="instance-1",
-        endpoint=RuntimeEndpoint(kind="unix", base_url="http://local"),
+        endpoint=RuntimeEndpoint(
+            kind="unix", base_url="http://local", socket_path=Path("/run/runtime.sock")
+        ),
         token_path=Path(__file__),
         capabilities=("operation-logs.write",),
     )

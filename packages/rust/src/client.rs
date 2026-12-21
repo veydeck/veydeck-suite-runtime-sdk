@@ -42,7 +42,7 @@ impl RuntimeClient {
         if token.is_empty() {
             return Err(Error::InvalidCredential("token is empty".to_string()));
         }
-        let (http, base_url) = build_transport(&descriptor.endpoint).await?;
+        let (http, base_url) = build_transport(&descriptor.endpoint)?;
         Ok(Self {
             descriptor,
             http,
@@ -104,7 +104,8 @@ impl RuntimeClient {
     }
 }
 
-async fn build_transport(endpoint: &RuntimeEndpoint) -> Result<(reqwest::Client, String)> {
+/// 运行时凭据只允许发送至挂载的套接字，禁止跟随重定向。
+fn build_transport(endpoint: &RuntimeEndpoint) -> Result<(reqwest::Client, String)> {
     match endpoint {
         RuntimeEndpoint::Unix {
             socket_path,
@@ -113,28 +114,10 @@ async fn build_transport(endpoint: &RuntimeEndpoint) -> Result<(reqwest::Client,
             reqwest::Client::builder()
                 .unix_socket(socket_path.as_path())
                 .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
                 .build()?,
             base_url.clone(),
         )),
-        RuntimeEndpoint::Https {
-            base_url,
-            ca_path,
-            client_cert_path,
-            client_key_path,
-        } => {
-            let ca = reqwest::Certificate::from_pem(&tokio::fs::read(ca_path).await?)?;
-            let mut identity = tokio::fs::read(client_cert_path).await?;
-            identity.extend_from_slice(&tokio::fs::read(client_key_path).await?);
-            let identity = reqwest::Identity::from_pem(&identity)?;
-            Ok((
-                reqwest::Client::builder()
-                    .add_root_certificate(ca)
-                    .identity(identity)
-                    .https_only(true)
-                    .build()?,
-                base_url.clone(),
-            ))
-        }
     }
 }
 
